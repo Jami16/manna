@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Manna 吗哪</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A daily portion of the Bible in English and Chinese. 每天一份圣经，中文和英文。">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F4B43A">
+<meta property="og:title" content="Manna 吗哪">
+<meta property="og:description" content="A daily portion of the Bible. 每天一份圣经。">
+<meta property="og:image" content="https://jami16.github.io/manna/share.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Manna">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="manifest.webmanifest">');</script>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;padding:28px;background:#5A210D;color:#FFEBC2;font:18px/1.5 -apple-system,system-ui,"PingFang SC","Noto Sans SC",sans-serif;text-align:center}
+img{width:96px;border-radius:22px}h1{margin:0;font-size:30px}p{margin:0;max-width:21em}form{display:grid;gap:12px;width:100%;max-width:320px}[hidden]{display:none}
+input,button{font:inherit;min-height:52px;border-radius:26px;border:0;padding:0 20px;width:100%;text-align:center}input{background:#FFF6E0;color:#3B1509}button{background:#F2B33D;color:#3B1509;font-weight:700}
+</style>
+</head>
+<body>
+<img src="icon-192.png" alt=""><h1>Manna 吗哪</h1>
+<p id="msg" role="status">Opening…<br>正在打开…</p>
+<form id="f" hidden><input id="c" aria-label="Invitation code 邀请码" placeholder="Invitation code 邀请码" autocomplete="off" autocapitalize="none" spellcheck="false"><button>Open 打开</button></form>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), KEY = 'manna-code', clean = s => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const say = (en, zh, ask) => { $('msg').innerHTML = en + '<br>' + zh; $('f').hidden = !ask; };
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let old = ''; try { old = localStorage.getItem(KEY) || ''; } catch (e) {}
+  const file = () => fetch('app.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
+  const open = async code => {
+    let b; try { b = new Uint8Array(await file()); } catch (e) { return say('Could not load. Check the internet and try again.', '加载不了，请检查网络后再试。'); }
+    if (!window.crypto || !crypto.subtle) return say('Please open this link in Safari or Chrome.', '请用 Safari 或 Chrome 打开这个链接。');
+    let html;
+    try {
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b.slice(0, 16), iterations: 600000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, key, b.slice(28)));
+    } catch (e) { return say('That code does not open Manna. Please ask the person who invited you.', '这个邀请码打不开，请问一问邀请你的人。', true); }
+    try { localStorage.setItem(KEY, code); } catch (e) {}
+    // iPhone gives the home-screen app its own storage, so the code has to travel in the address
+    if (ios && !navigator.standalone) history.replaceState(history.state, '', '#' + code);
+    document.open(); document.write(html); document.close();
+  };
+  $('f').addEventListener('submit', e => { e.preventDefault(); const c = clean($('c').value); if (c) { say('Opening…', '正在打开…'); open(c); } });
+  const code = clean(decodeURIComponent(location.hash.slice(1))) || old;
+  if (code) open(code); else say('This is a private test. Please use the link you were sent, or type your invitation code.', '这是内部测试。请使用你收到的链接，或输入邀请码。', true);
+})();
+</script>
+</body>
+</html>
