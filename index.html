@@ -35,7 +35,7 @@ input,button{font:inherit;min-height:52px;border-radius:26px;border:0;padding:0 
   const say = (en, zh, ask) => { $('msg').innerHTML = en + '<br>' + zh; $('f').hidden = !ask; };
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let old = ''; try { old = localStorage.getItem(KEY) || ''; } catch (e) {}
-  const file = () => fetch('app.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
+  const file = () => fetch('app.bin', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
   const open = async code => {
     let b; try { b = new Uint8Array(await file()); } catch (e) { return say('Could not load. Check the internet and try again.', '加载不了，请检查网络后再试。'); }
     if (!window.crypto || !crypto.subtle) return say('Please open this link in Safari or Chrome.', '请用 Safari 或 Chrome 打开这个链接。');
